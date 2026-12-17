@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Identity: "Daybreak". Warm paper by day, ink by night, one chartreuse signal for "on track". */
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec; --card: #fffefb; --card-2: #efece4; --fg: #15150f; --muted: #64635b; --border: rgb(30 28 10 / 0.1);
+  --track: #e7e3d9; --accent: #3b6a08; --accent-fg: #ffffff; --accent-soft: #d9ec9f; --warn: #a8480a; --danger: #b4163f;
+  --supplement: #6d28d9; --meal: #b8400a; --workout: #0369a1; --sleep: #4338ca; --water: #0e7490; --habit: #3b6a08;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(30 28 10 / 0.05), 0 12px 32px -12px rgb(30 28 10 / 0.12);
+  --glow-a: rgb(160 205 60 / 0.22); --glow-b: rgb(99 102 241 / 0.10);
+  --glass: rgb(255 254 251 / 0.86);
+}
+.dark {
+  color-scheme: dark;
+  --bg: #08080b; --card: #111115; --card-2: #17171d; --fg: #f3f2ee; --muted: #9b9aa6; --border: rgb(255 255 255 / 0.08);
+  --track: #23232b; --accent: #c6f36a; --accent-fg: #11160a; --accent-soft: #2c3a12; --warn: #fbbf24; --danger: #fb7185;
+  --supplement: #a78bfa; --meal: #fb923c; --workout: #38bdf8; --sleep: #818cf8; --water: #22d3ee; --habit: #c6f36a;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 40px -24px rgb(0 0 0 / 0.8);
+  --glow-a: rgb(198 243 106 / 0.10); --glow-b: rgb(129 140 248 / 0.10);
+  --glass: rgb(17 17 21 / 0.86);
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-card: var(--card); --color-card-2: var(--card-2); --color-fg: var(--fg); --color-muted: var(--muted);
+  --color-border: var(--border); --color-track: var(--track); --color-accent: var(--accent); --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft); --color-warn: var(--warn); --color-danger: var(--danger);
+  --color-supplement: var(--supplement); --color-meal: var(--meal); --color-workout: var(--workout);
+  --color-sleep: var(--sleep); --color-water: var(--water); --color-habit: var(--habit);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+
+/* Ambient light and film grain, behind everything. */
+.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(60rem 38rem at 12% -8%, var(--glow-a), transparent 60%),
+    radial-gradient(50rem 34rem at 100% 8%, var(--glow-b), transparent 60%); }
+.ambient::after { content: ""; position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.display { font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+
+@layer components {
+.surface { background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 3%, var(--card)), var(--card) 60%);
+  border: 1px solid var(--border); box-shadow: var(--shadow); }
+.glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border); }
+.hairline { border-color: var(--border); }
+.hover-lift { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .2s; }
+@media (hover: hover) { .hover-lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--fg) 20%, transparent); } }
+
+.skeleton { background: linear-gradient(100deg, var(--track) 30%, color-mix(in srgb, var(--fg) 8%, var(--track)) 50%, var(--track) 70%);
+  background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1rem; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, a, label[for] { touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+::selection { background: var(--accent); color: var(--accent-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
