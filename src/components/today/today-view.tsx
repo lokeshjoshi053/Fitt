@@ -19,6 +19,7 @@ import { QuickAdd } from "./quick-add";
 import { DayStrip } from "./day-strip";
 import { ConcentricRings, RingLegend } from "./rings";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { Reveal } from "@/components/fx/reveal";
 
 export type TodayProps = {
   today: string;
@@ -154,25 +155,7 @@ export function TodayView(p: TodayProps & { banner?: ReactNode }) {
   const stepsPct = Math.min(100, ((p.steps ?? 0) / p.targets.steps) * 100);
 
   return (
-    <div className="space-y-5 pb-4">
-      <header className="flex items-end justify-between gap-4 pt-8">
-        <div>
-          <p className="eyebrow">
-            {prettyDate(p.today, "EEEE, d MMMM")}
-            {!stale && istDate(now) !== p.today && ` · plan day until ${p.dayStartHour % 12 || 12} ${p.dayStartHour < 12 ? "AM" : "PM"}`}
-          </p>
-          <h1 className="display mt-3 text-[3.25rem] sm:text-6xl">
-            {p.dayNumber > 0 ? <>Day <span className="text-accent"><AnimatedNumber value={p.dayNumber} /></span></> : `Starts in ${1 - p.dayNumber}d`}
-          </h1>
-          <p className="mt-3 text-muted">{greeting(now)}.</p>
-        </div>
-        <p className="surface mb-1 flex items-center gap-2 rounded-full px-4 py-2" title="Days in a row with at least 80% of the routine done">
-          <Flame className="size-5 text-meal" aria-hidden />
-          <span className="display num text-2xl"><AnimatedNumber value={p.streak} /></span>
-          <span className="eyebrow">streak</span>
-        </p>
-      </header>
-
+    <div className="space-y-6 pb-4 pt-6 md:pt-10">
       {!online && (
         <p className="surface flex items-center gap-2 rounded-2xl p-3 text-sm">
           <WifiOff className="size-4" aria-hidden /> Offline. Ticks are saved on this device and sync later.
@@ -191,59 +174,95 @@ export function TodayView(p: TodayProps & { banner?: ReactNode }) {
         ))}
       </div>
 
+      <section className="stage rounded-[32px] px-5 pb-6 pt-8 sm:px-10 sm:pb-10 sm:pt-12">
+        <div className="pointer-events-none absolute -right-32 -top-32 -z-10 size-[34rem] rounded-full" style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent)" }} aria-hidden />
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div>
+            <p className="eyebrow">
+              {prettyDate(p.today, "EEEE, d MMMM")}
+              {!stale && istDate(now) !== p.today && ` · plan day until ${p.dayStartHour % 12 || 12} ${p.dayStartHour < 12 ? "AM" : "PM"}`}
+            </p>
+            <h1 className="mt-6 flex items-end gap-3 sm:gap-6">
+              {p.dayNumber > 0 ? (
+                <>
+                  <span className="vertical pb-2 text-xl font-semibold uppercase tracking-[0.4em] text-muted sm:text-2xl">Day</span>{" "}
+                  <span className="mega mega-fill -mb-[0.06em] pr-2"><AnimatedNumber value={p.dayNumber} /></span>
+                </>
+              ) : (
+                <span className="mega mega-fill !text-[clamp(4.5rem,13vw,10.5rem)] !leading-[0.9] pr-2">Starts in {1 - p.dayNumber}d</span>
+              )}
+            </h1>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <p className="text-xl tracking-tight text-muted">{greeting(now)}.</p>
+              <p className="surface flex items-center gap-2 rounded-full px-4 py-2" title="Days in a row with at least 80% of the routine done">
+                <Flame className="size-5 text-meal" aria-hidden />
+                <span className="display num text-2xl"><AnimatedNumber value={p.streak} /></span>
+                <span className="eyebrow">streak</span>
+              </p>
+            </div>
+          </div>
+          <ConcentricRings
+            rings={rings}
+            center={
+              <div>
+                <p className="display num text-[clamp(2.75rem,6vw,4.5rem)]"><AnimatedNumber value={pct} /><span className="text-2xl text-muted">%</span></p>
+                <p className="eyebrow mt-1">routine</p>
+              </div>
+            }
+          />
+        </div>
+        <div className="mt-10">
+          <RingLegend
+            rings={rings}
+            extra={
+              <div className="cell col-span-2 p-5 lg:col-span-1">
+                <p className="eyebrow relative z-10">Steps</p>
+                <p className="num relative z-10 mt-4 text-sm"><span className={cn("display", p.steps == null ? "text-xl" : "text-[clamp(1.5rem,2.4vw,2.25rem)]")}>{p.steps?.toLocaleString("en-IN") ?? "not logged"}</span><span className="text-muted"> / {p.targets.steps.toLocaleString("en-IN")}</span></p>
+                <div className="relative z-10 mt-3 h-1 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-all duration-1000" style={{ width: `${stepsPct}%`, boxShadow: "0 0 12px var(--accent)" }} /></div>
+              </div>
+            }
+          />
+        </div>
+      </section>
+
       {p.banner}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_23rem] 2xl:grid-cols-[minmax(0,1fr)_28rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_30rem]">
         <aside className="space-y-4 lg:sticky lg:top-6 lg:order-2">
-          <Card className="relative overflow-hidden p-6">
-            <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-accent/10 blur-3xl" aria-hidden />
-            <ConcentricRings
-              rings={rings}
-              center={
-                <div>
-                  <p className="display num text-4xl"><AnimatedNumber value={pct} /><span className="text-xl text-muted">%</span></p>
-                  <p className="eyebrow mt-1">routine</p>
-                </div>
-              }
+          <Reveal>
+            <Card className="p-5">
+              <CardTitle eyebrow="Plan day">Timeline</CardTitle>
+              <DayStrip items={stripItems} nowMin={stale ? null : nowMin} dayStartHour={p.dayStartHour} onPick={pick} />
+            </Card>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <QuickAdd
+              today={p.today} nights={Array.from({ length: 7 }, (_, i) => shiftDate(p.today, -i))} defaultNight={night}
+              steps={p.steps} lastWeightKg={p.lastWeightKg} units={p.units} sleepStart={p.sleep.start} sleepEnd={p.sleep.end}
+              onWater={(ml) => setWaterDelta((d) => d + ml)}
             />
-            <div className="mt-7"><RingLegend rings={rings} /></div>
-            <div className="mt-6 border-t border-border pt-4">
-              <p className="flex items-baseline justify-between text-sm">
-                <span className="eyebrow">Steps</span>
-                <span className="num"><span className="font-semibold">{p.steps?.toLocaleString("en-IN") ?? "not logged"}</span><span className="text-muted"> / {p.targets.steps.toLocaleString("en-IN")}</span></span>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <Card className="p-5">
+              <p className="flex items-center justify-between text-sm">
+                <span className="eyebrow flex items-center gap-2"><Coffee className="size-3.5" aria-hidden /> Caffeine</span>
+                <span className="num"><span className="text-xl font-semibold">{caffeine.totalMg}</span> <span className="text-muted">/ {CAFFEINE_LIMIT_MG} mg</span></span>
               </p>
-              <div className="mt-2 h-1.5 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${stepsPct}%` }} /></div>
-            </div>
-          </Card>
-
-          <Card className="p-5">
-            <CardTitle eyebrow="Plan day">Timeline</CardTitle>
-            <DayStrip items={stripItems} nowMin={stale ? null : nowMin} dayStartHour={p.dayStartHour} onPick={pick} />
-          </Card>
-
-          <QuickAdd
-            today={p.today} nights={Array.from({ length: 7 }, (_, i) => shiftDate(p.today, -i))} defaultNight={night}
-            steps={p.steps} lastWeightKg={p.lastWeightKg} units={p.units} sleepStart={p.sleep.start} sleepEnd={p.sleep.end}
-            onWater={(ml) => setWaterDelta((d) => d + ml)}
-          />
-
-          <Card className="p-5">
-            <p className="flex items-center justify-between text-sm">
-              <span className="eyebrow flex items-center gap-2"><Coffee className="size-3.5" aria-hidden /> Caffeine</span>
-              <span className="num"><span className="text-base font-semibold">{caffeine.totalMg}</span> <span className="text-muted">/ {CAFFEINE_LIMIT_MG} mg</span></span>
-            </p>
-            <div
-              className="relative mt-3 h-2 rounded-full bg-track" role="meter" aria-label="Caffeine today"
-              aria-valuemin={0} aria-valuemax={CAFFEINE_LIMIT_MG} aria-valuenow={Math.min(caffeine.totalMg, CAFFEINE_LIMIT_MG)}
-            >
               <div
-                className={cn("h-2 rounded-full transition-all duration-700", caffeine.totalMg > CAFFEINE_LIMIT_MG ? "bg-danger" : caffeine.totalMg > 300 ? "bg-warn" : "bg-accent")}
-                style={{ width: `${Math.min(100, (caffeine.totalMg / CAFFEINE_LIMIT_MG) * 100)}%` }}
-              />
-              <span className="absolute -top-1 right-0 h-4 w-0.5 rounded-full bg-fg/60" aria-hidden />
-            </div>
-            <p className="mt-2.5 text-xs text-muted">Counts ticked supplements only, not tea or coffee.</p>
-          </Card>
+                className="relative mt-4 h-2 rounded-full bg-track" role="meter" aria-label="Caffeine today"
+                aria-valuemin={0} aria-valuemax={CAFFEINE_LIMIT_MG} aria-valuenow={Math.min(caffeine.totalMg, CAFFEINE_LIMIT_MG)}
+              >
+                <div
+                  className={cn("h-2 rounded-full transition-all duration-700", caffeine.totalMg > CAFFEINE_LIMIT_MG ? "bg-danger" : caffeine.totalMg > 300 ? "bg-warn" : "bg-accent")}
+                  style={{ width: `${Math.min(100, (caffeine.totalMg / CAFFEINE_LIMIT_MG) * 100)}%` }}
+                />
+                <span className="absolute -top-1 right-0 h-4 w-0.5 rounded-full bg-fg/60" aria-hidden />
+              </div>
+              <p className="mt-3 text-xs text-muted">Counts ticked supplements only, not tea or coffee.</p>
+            </Card>
+          </Reveal>
         </aside>
 
         <div className="space-y-4 lg:order-1">
@@ -252,8 +271,8 @@ export function TodayView(p: TodayProps & { banner?: ReactNode }) {
               <button
                 key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
                 className={cn(
-                  "min-h-11 shrink-0 rounded-full border px-4 text-sm transition-all active:scale-95",
-                  filter === f ? "border-fg bg-fg font-medium text-bg" : "border-border bg-card-2/60 text-muted hover:border-fg/30 hover:text-fg",
+                  "min-h-11 shrink-0 rounded-full border px-5 text-sm transition-all active:scale-95",
+                  filter === f ? "border-accent bg-accent font-medium text-accent-fg shadow-[0_8px_24px_-10px_var(--accent)]" : "border-border bg-card-2/60 text-muted hover:border-accent/60 hover:text-fg",
                 )}
               >
                 {f === "all" ? "All" : TYPE_META[f].plural}
@@ -272,27 +291,31 @@ export function TodayView(p: TodayProps & { banner?: ReactNode }) {
             if (!rows.length) return null;
             const doneCount = inBlock.filter((r) => r.checkedAt).length;
             return (
-              <Card key={block} className="p-2">
-                <div className="px-3 pb-2 pt-3">
-                  <div className="flex items-baseline justify-between">
-                    <h2 className="text-[15px] font-semibold tracking-tight">{block}</h2>
-                    <span className="num text-xs text-muted">{doneCount}/{inBlock.length}</span>
+              <Reveal key={block}>
+                <Card className="p-2">
+                  <div className="px-3 pb-3 pt-4">
+                    <div className="flex items-baseline justify-between">
+                      <h2 className="text-2xl font-semibold tracking-[-0.04em]">{block}</h2>
+                      <span className="num text-sm text-muted">{doneCount}/{inBlock.length}</span>
+                    </div>
+                    <div className="mt-3 h-0.5 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${(doneCount / inBlock.length) * 100}%`, boxShadow: "0 0 10px var(--accent)" }} /></div>
                   </div>
-                  <div className="mt-2 h-0.5 rounded-full bg-track"><div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${(doneCount / inBlock.length) * 100}%` }} /></div>
-                </div>
-                <ul className="space-y-0.5">{rows.map((r) => <CheckRow key={r.key} row={r} onToggle={() => toggle(r)} />)}</ul>
-              </Card>
+                  <ul className="space-y-0.5">{rows.map((r) => <CheckRow key={r.key} row={r} onToggle={() => toggle(r)} />)}</ul>
+                </Card>
+              </Reveal>
             );
           })}
           {customRows.filter(show).length > 0 && (
-            <Card className="p-2">
-              <div className="px-3 pb-2 pt-3"><h2 className="text-[15px] font-semibold tracking-tight">Added today</h2></div>
-              <ul className="space-y-0.5">
-                {customRows.filter(show).map((r) => (
-                  <CheckRow key={r.key} row={r} onToggle={() => toggle(r)} onDelete={() => run(() => deleteCustomItem(r.id))} />
-                ))}
-              </ul>
-            </Card>
+            <Reveal>
+              <Card className="p-2">
+                <div className="px-3 pb-3 pt-4"><h2 className="text-2xl font-semibold tracking-[-0.04em]">Added today</h2></div>
+                <ul className="space-y-0.5">
+                  {customRows.filter(show).map((r) => (
+                    <CheckRow key={r.key} row={r} onToggle={() => toggle(r)} onDelete={() => run(() => deleteCustomItem(r.id))} />
+                  ))}
+                </ul>
+              </Card>
+            </Reveal>
           )}
 
           <div className="flex flex-wrap gap-2">
