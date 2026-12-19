@@ -14,7 +14,7 @@ export function ConcentricRings({ rings, center }: { rings: RingSpec[]; center: 
   }, []);
   const stroke = 11;
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[200px]">
+    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,340px)]">
       <svg viewBox="0 0 200 200" className="size-full -rotate-90" role="img"
         aria-label={rings.map((r) => `${r.label} ${Math.round((r.value / r.target) * 100)}%`).join(", ")}>
         {rings.map((r, i) => {
@@ -42,20 +42,21 @@ export function ConcentricRings({ rings, center }: { rings: RingSpec[]; center: 
   );
 }
 
-export function RingLegend({ rings }: { rings: RingSpec[] }) {
+export function RingLegend({ rings, extra }: { rings: RingSpec[]; extra?: ReactNode }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border lg:grid-cols-5">
       {rings.map((r) => (
-        <div key={r.label}>
-          <dt className="eyebrow flex items-center gap-2">
-            <span className="size-2 rounded-full" style={{ background: r.color }} aria-hidden /> {r.label}
+        <div key={r.label} className="cell p-5">
+          <dt className="eyebrow relative z-10 flex items-center gap-2">
+            <span className="size-2 rounded-full" style={{ background: r.color, boxShadow: `0 0 10px ${r.color}` }} aria-hidden /> {r.label}
           </dt>
-          <dd className="mt-1.5">
-            <span className="display num text-[1.65rem]"><AnimatedNumber value={r.value} /></span>
+          <dd className="relative z-10 mt-4">
+            <span className="display num text-[clamp(2rem,3.4vw,3rem)]"><AnimatedNumber value={r.value} /></span>
             <span className="num ml-1 text-xs text-muted">/ {r.target.toLocaleString("en-IN")} {r.unit}</span>
           </dd>
         </div>
       ))}
+      {extra}
     </dl>
   );
 }

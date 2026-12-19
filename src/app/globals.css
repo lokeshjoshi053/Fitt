@@ -2,24 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Identity: "Daybreak". Warm paper by day, ink by night, one chartreuse signal for "on track". */
+/* Identity: "Night Instrument". Ink-black by night, warm paper by day, one chartreuse signal. */
 :root {
   color-scheme: light;
-  --bg: #f4f2ec; --card: #fffefb; --card-2: #efece4; --fg: #15150f; --muted: #64635b; --border: rgb(30 28 10 / 0.1);
-  --track: #e7e3d9; --accent: #3b6a08; --accent-fg: #ffffff; --accent-soft: #d9ec9f; --warn: #a8480a; --danger: #b4163f;
-  --supplement: #6d28d9; --meal: #b8400a; --workout: #0369a1; --sleep: #4338ca; --water: #0e7490; --habit: #3b6a08;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(30 28 10 / 0.05), 0 12px 32px -12px rgb(30 28 10 / 0.12);
-  --glow-a: rgb(160 205 60 / 0.22); --glow-b: rgb(99 102 241 / 0.10);
-  --glass: rgb(255 254 251 / 0.86);
+  --bg: #f1eee6; --card: #fbfaf6; --card-2: #e9e5da; --fg: #0e0e0a; --muted: #5e5d54; --border: rgb(20 18 6 / 0.12);
+  --track: #e0dccf; --accent: #35610a; --accent-fg: #ffffff; --accent-soft: #d6ea97; --warn: #a8480a; --danger: #b4163f;
+  --supplement: #6d28d9; --meal: #b8400a; --workout: #0369a1; --sleep: #4338ca; --water: #0e7490; --habit: #35610a;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(30 28 10 / 0.05), 0 18px 40px -18px rgb(30 28 10 / 0.18);
+  --grid: rgb(20 18 6 / 0.07); --glass: rgb(251 250 246 / 0.86);
+  --glow-a: rgb(150 205 40 / 0.30); --glow-b: rgb(255 120 60 / 0.12); --glow-c: rgb(99 102 241 / 0.14);
 }
 .dark {
   color-scheme: dark;
-  --bg: #08080b; --card: #111115; --card-2: #17171d; --fg: #f3f2ee; --muted: #9b9aa6; --border: rgb(255 255 255 / 0.08);
-  --track: #23232b; --accent: #c6f36a; --accent-fg: #11160a; --accent-soft: #2c3a12; --warn: #fbbf24; --danger: #fb7185;
+  --bg: #050507; --card: #0d0d11; --card-2: #15151b; --fg: #f6f5f1; --muted: #9a99a6; --border: rgb(255 255 255 / 0.09);
+  --track: #1f1f27; --accent: #c6f36a; --accent-fg: #11160a; --accent-soft: #2c3a12; --warn: #fbbf24; --danger: #fb7185;
   --supplement: #a78bfa; --meal: #fb923c; --workout: #38bdf8; --sleep: #818cf8; --water: #22d3ee; --habit: #c6f36a;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 40px -24px rgb(0 0 0 / 0.8);
-  --glow-a: rgb(198 243 106 / 0.10); --glow-b: rgb(129 140 248 / 0.10);
-  --glass: rgb(17 17 21 / 0.86);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 28px 50px -28px rgb(0 0 0 / 0.9);
+  --grid: rgb(255 255 255 / 0.055); --glass: rgb(13 13 17 / 0.86);
+  --glow-a: rgb(198 243 106 / 0.17); --glow-b: rgb(255 91 46 / 0.10); --glow-c: rgb(129 140 248 / 0.15);
 }
 
 @theme inline {
@@ -32,39 +32,97 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
-/* Ambient light and film grain, behind everything. */
-.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  background:
-    radial-gradient(60rem 38rem at 12% -8%, var(--glow-a), transparent 60%),
-    radial-gradient(50rem 34rem at 100% 8%, var(--glow-b), transparent 60%); }
-.ambient::after { content: ""; position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; overflow-x: clip; }
 
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
 .display { font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; font-variant-numeric: tabular-nums; }
-.eyebrow { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); }
+
+/* Colossal numerals. */
+.mega { font-weight: 800; letter-spacing: -0.075em; line-height: 0.8; font-variant-numeric: tabular-nums;
+  font-size: clamp(7rem, 30vw, 15rem); }
+@media (min-width: 1024px) { .mega { font-size: clamp(9rem, 15vw, 20rem); } }
+.mega-fill { background: linear-gradient(180deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 55%, var(--fg)) 55%, color-mix(in srgb, var(--accent) 8%, transparent) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 42px color-mix(in srgb, var(--accent) 38%, transparent)); }
+.mega-outline { -webkit-text-stroke: 1.5px color-mix(in srgb, var(--fg) 55%, transparent); color: transparent; }
+.vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
 
 @layer components {
-.surface { background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 3%, var(--card)), var(--card) 60%);
-  border: 1px solid var(--border); box-shadow: var(--shadow); }
-.glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid var(--border); }
-.hairline { border-color: var(--border); }
-.hover-lift { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .2s; }
-@media (hover: hover) { .hover-lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--fg) 20%, transparent); } }
+  .surface { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 3.5%, var(--card)), var(--card) 60%);
+    border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .cell { position: relative; background: var(--card); }
+  /* Pointer-following light on every panel. */
+  .surface::before, .cell::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    transition: opacity .35s; z-index: 1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%); }
+  @media (hover: hover) { .surface:hover::before, .cell:hover::before { opacity: 1; } }
 
-.skeleton { background: linear-gradient(100deg, var(--track) 30%, color-mix(in srgb, var(--fg) 8%, var(--track)) 50%, var(--track) 70%);
-  background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1rem; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+  .stage { position: relative; isolation: isolate; overflow: hidden; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 80% 30%, #000, transparent 72%); mask-image: radial-gradient(ellipse at 80% 30%, #000, transparent 72%); }
+  /* Slow orbiting light along the edge. */
+  .stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: conic-gradient(from var(--a), transparent 0 68%, var(--accent) 86%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: orbit 7s linear infinite; }
+
+  .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--border); }
+  .hover-lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .2s; }
+  @media (hover: hover) { .hover-lift:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--fg) 22%, transparent); } }
+
+  .skeleton { background: linear-gradient(100deg, var(--track) 30%, color-mix(in srgb, var(--fg) 8%, var(--track)) 50%, var(--track) 70%);
+    background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 1.25rem; }
+
+  /* Button shine sweep. */
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.38) 50%, transparent 65%); }
+  @media (hover: hover) { .btn-shine:hover::after { transform: translateX(120%); transition: transform .8s cubic-bezier(.2,.8,.2,1); } }
 }
+
+/* Background layer: drifting aurora, grid, grain. Transforms only, so it stays cheap. */
+.fx-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fx-blob { position: absolute; border-radius: 9999px; will-change: transform; }
+.fx-a { width: 75vmax; height: 75vmax; left: -22vmax; top: -34vmax; background: radial-gradient(closest-side, var(--glow-a), transparent); animation: drift-a 26s ease-in-out infinite alternate; }
+.fx-b { width: 60vmax; height: 60vmax; right: -26vmax; top: 4vmax; background: radial-gradient(closest-side, var(--glow-c), transparent); animation: drift-b 32s ease-in-out infinite alternate; }
+.fx-c { width: 52vmax; height: 52vmax; left: 28vw; bottom: -36vmax; background: radial-gradient(closest-side, var(--glow-b), transparent); animation: drift-a 38s ease-in-out infinite alternate-reverse; }
+.fx-grid { position: absolute; inset: 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px; -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%); }
+.fx-grain { position: absolute; inset: 0; opacity: 0.055; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Custom cursor: a lagging ring that grows over interactive things. The system cursor stays. */
+.cursor { position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity .3s; }
+.cursor.on { opacity: 1; }
+.cursor-ring { width: 38px; height: 38px; border-radius: 9999px; border: 1.5px solid #fff; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .3s; }
+.cursor-ring.hot { transform: scale(1.7); background: #fff; }
+.cursor-dot { width: 5px; height: 5px; border-radius: 9999px; background: #fff; }
+
+/* Cinematic route change: the page lifts away like a shutter, leaving a bright edge. CSS-only so it runs before hydration. */
+.curtain { position: fixed; inset: 0; z-index: 110; pointer-events: none; background: var(--bg); transform-origin: top;
+  animation: lift .75s cubic-bezier(.76, 0, .24, 1) .04s both; }
+.curtain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); box-shadow: 0 0 36px 4px var(--accent); }
+.rise { animation: rise .9s cubic-bezier(.2, .8, .2, 1) .22s both; }
+
+@keyframes lift { to { transform: scaleY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes orbit { to { --a: 360deg; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(9vmax, 6vmax, 0) scale(1.18); } }
+@keyframes drift-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-8vmax, 9vmax, 0) scale(0.9); } }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button, a, label[for] { touch-action: manipulation; }
 button:not(:disabled) { cursor: pointer; }
 ::selection { background: var(--accent); color: var(--accent-fg); }
+[data-magnetic] { transition: transform .35s cubic-bezier(.2,.8,.2,1), filter .2s, background-color .2s, box-shadow .2s, border-color .2s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .curtain, .cursor { display: none !important; }
 }

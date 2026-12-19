@@ -8,13 +8,23 @@ export function Card({ className, interactive, ...props }: ComponentProps<"secti
 
 export function CardTitle({ children, action, eyebrow }: { children: ReactNode; action?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-2">
+    <div className="mb-5 flex items-end justify-between gap-2">
       <div>
-        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h2 className="text-[15px] font-semibold tracking-tight">{children}</h2>
+        {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
+        <h2 className="text-xl font-semibold tracking-[-0.035em]">{children}</h2>
       </div>
       {action}
     </div>
+  );
+}
+
+/** An open, rule-topped section: the editorial counterpart to a Card. */
+export function Band({ className, children, ...props }: ComponentProps<"section">) {
+  return (
+    <section className={cn("relative border-t border-border pt-7", className)} {...props}>
+      <span aria-hidden className="absolute -top-px left-0 h-px w-16 bg-accent shadow-[0_0_12px_var(--accent)]" />
+      {children}
+    </section>
   );
 }
 

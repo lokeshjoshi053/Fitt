@@ -8,8 +8,8 @@ const variants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg shadow-[0_8px_24px_-8px_var(--accent)] hover:brightness-110",
-        outline: "border border-border bg-card-2/60 hover:border-fg/25 hover:bg-card-2",
+        primary: "btn-shine bg-accent text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] hover:brightness-110 hover:shadow-[0_14px_40px_-8px_var(--accent)]",
+        outline: "border border-border bg-card-2/60 hover:border-accent/60 hover:bg-card-2",
         ghost: "hover:bg-fg/[0.06]",
         danger: "border border-border text-danger hover:bg-danger/10",
       },
@@ -23,5 +23,6 @@ export function Button({
   className, variant, size, asChild, ...props
 }: ComponentProps<"button"> & VariantProps<typeof variants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "button";
-  return <Comp className={cn(variants({ variant, size }), className)} {...props} />;
+  const magnetic = (variant ?? "primary") === "primary" || variant === "outline";
+  return <Comp data-magnetic={magnetic ? "" : undefined} className={cn(variants({ variant, size }), className)} {...props} />;
 }

@@ -42,15 +42,15 @@ const TONE = { good: "var(--accent)", warn: "var(--warn)", info: "var(--workout)
 
 export function InsightList({ insights }: { insights: Insight[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-border">
       {insights.map((s, i) => (
         <motion.li
           key={s.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.06 }}
-          className="flex gap-3 rounded-2xl bg-fg/[0.04] p-3.5"
+          className="flex gap-4 py-4 first:pt-0"
         >
-          <span className="mt-1.5 h-8 w-1 shrink-0 rounded-full" style={{ background: TONE[s.tone] }} aria-hidden />
+          <span className="mt-1 h-10 w-0.5 shrink-0 rounded-full" style={{ background: TONE[s.tone], boxShadow: `0 0 10px ${TONE[s.tone]}` }} aria-hidden />
           <div>
-            <p className="text-sm font-semibold">{s.title}</p>
+            <p className="text-lg font-semibold leading-tight tracking-[-0.03em]">{s.title}</p>
             <p className="mt-0.5 text-sm text-muted">{s.body}</p>
           </div>
         </motion.li>
