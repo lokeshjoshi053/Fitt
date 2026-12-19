@@ -12,6 +12,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { prettyDate, shiftDate } from "@/lib/dates";
 import { compressImage } from "@/lib/image";
 import { MEAL_SLOTS, type MealSlot } from "@/lib/types";
+import { estimateMeal } from "@/server/estimate";
 import { deleteFavourite, deleteFood, logFavourite, saveFavourite, saveFood, uploadPhoto } from "@/server/actions";
 
 const PROMPT = "Estimate calories, protein, carbs and fat for this Indian vegetarian meal. Give single numbers.";
@@ -134,6 +135,12 @@ function FoodForm({ date, entry, slot, onSlot, onCopy, onDone }: {
 }) {
   const [imageUrl, setImageUrl] = useState(entry?.imageUrl ?? null);
   const [uploading, setUploading] = useState(false);
+  const [estimating, setEstimating] = useState(false);
+  const [v, setV] = useState({
+    kcal: entry?.kcal?.toString() ?? "", protein: entry?.proteinG?.toString() ?? "",
+    carbs: entry?.carbsG?.toString() ?? "", fat: entry?.fatG?.toString() ?? "", note: entry?.note ?? "",
+  });
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value }));
   const { pending, run } = useAction();
 
   const pick = async (file: File | undefined) => {
@@ -141,10 +148,21 @@ function FoodForm({ date, entry, slot, onSlot, onCopy, onDone }: {
     setUploading(true);
     try {
       const form = new FormData();
-      form.set("photo", await compressImage(file));
+      const small = await compressImage(file);
+      form.set("photo", small);
+      const est = new FormData();
+      est.set("photo", small);
+      setEstimating(true);
+      const guess = estimateMeal(est).finally(() => setEstimating(false));
       const res = await uploadPhoto(form);
       if (res.ok) setImageUrl(res.url);
       else toast(res.error);
+      const g = await guess;
+      if (g.ok) {
+        const e = g.estimate;
+        setV((o) => ({ kcal: String(e.kcal), protein: String(e.proteinG), carbs: String(e.carbsG), fat: String(e.fatG), note: o.note || [e.name, e.note].filter(Boolean).join(". ").slice(0, 300) }));
+        toast("Estimated from your photo. Check the numbers, then Save.");
+      } else toast(g.error);
     } catch (e) {
       toast(e instanceof Error ? e.message : "Upload failed.");
     } finally {
@@ -172,7 +190,7 @@ function FoodForm({ date, entry, slot, onSlot, onCopy, onDone }: {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt="Meal photo" className="max-h-56 w-full object-cover" />
         ) : (
-          <><Camera className="size-6" aria-hidden />{uploading ? "Uploading…" : "Take or choose a photo (optional)"}</>
+          <><Camera className="size-6" aria-hidden />{estimating ? "Estimating calories…" : uploading ? "Uploading…" : "Take or choose a photo (optional)"}</>
         )}
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
@@ -186,13 +204,13 @@ function FoodForm({ date, entry, slot, onSlot, onCopy, onDone }: {
         </Select>
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Calories (kcal)"><Input name="kcal" type="number" inputMode="numeric" min={0} max={10000} required defaultValue={entry?.kcal} /></Field>
-        <Field label="Protein (g)"><Input name="protein" type="number" inputMode="decimal" step="0.1" min={0} max={1000} defaultValue={entry?.proteinG} /></Field>
-        <Field label="Carbs (g)"><Input name="carbs" type="number" inputMode="decimal" step="0.1" min={0} max={1000} defaultValue={entry?.carbsG} /></Field>
-        <Field label="Fat (g)"><Input name="fat" type="number" inputMode="decimal" step="0.1" min={0} max={1000} defaultValue={entry?.fatG} /></Field>
+        <Field label="Calories (kcal)"><Input name="kcal" type="number" inputMode="numeric" min={0} max={10000} required value={v.kcal} onChange={set("kcal")} /></Field>
+        <Field label="Protein (g)"><Input name="protein" type="number" inputMode="decimal" step="0.1" min={0} max={1000} value={v.protein} onChange={set("protein")} /></Field>
+        <Field label="Carbs (g)"><Input name="carbs" type="number" inputMode="decimal" step="0.1" min={0} max={1000} value={v.carbs} onChange={set("carbs")} /></Field>
+        <Field label="Fat (g)"><Input name="fat" type="number" inputMode="decimal" step="0.1" min={0} max={1000} value={v.fat} onChange={set("fat")} /></Field>
       </div>
-      <Field label="Note"><Input name="note" maxLength={300} defaultValue={entry?.note} /></Field>
-      <Button type="submit" className="w-full" disabled={pending || uploading}>{uploading ? "Uploading photo…" : "Save"}</Button>
+      <Field label="Note"><Input name="note" maxLength={300} value={v.note} onChange={set("note")} /></Field>
+      <Button type="submit" className="w-full" disabled={pending || uploading || estimating}>{estimating ? "Estimating calories…" : uploading ? "Uploading photo…" : "Save"}</Button>
     </form>
   );
 }
